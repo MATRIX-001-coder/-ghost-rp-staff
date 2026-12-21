@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقديم الإدارة - Ghost RP</title>
+    <style>
+        @import url('https://googleapis.com');
+
+        :root {
+            --bg-color: #0d1117;
+            --card-bg: #161b22;
+            --primary-color: #8a2be2; /* لون بنفسجي يناسب Ghost RP */
+            --primary-hover: #7320c2;
+            --text-color: #e6edf3;
+            --border-color: #30363d;
+            --success-color: #2ea043;
+            --danger-color: #da3633;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 650px;
+            padding: 30px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+        }
+
+        h1, h2 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        p {
+            text-align: center;
+            color: #8b949e;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary-color);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* شاشة الأسئلة */
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            color: #8b949e;
+        }
+
+        .question-text {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .option-btn {
+            padding: 14px 18px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-color);
+            text-align: right;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(138, 43, 226, 0.1);
+        }
+
+        .option-btn.selected {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        /* شاشة النتيجة */
+        .result-box {
+            text-align: center;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .result-pass {
+            background-color: rgba(46, 160, 67, 0.15);
+            border: 1px solid var(--success-color);
+        }
+
+        .result-fail {
+            background-color: rgba(218, 54, 51, 0.15);
+            border: 1px solid var(--danger-color);
+        }
+
+        .score-text {
+            font-size: 36px;
+            font-weight: 700;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- 1. شاشة البداية -->
+    <div id="start-screen">
+        <h1>اختبار القبول الإداري - Ghost RP</h1>
+        <p>مرحباً بك في بوابة التقديم لإدارة السيرفر. يتكون الاختبار من 20 سؤالاً، يجب عليك الحصول على 15 إجابة صحيحة على الأقل لاجتياز الاختبار.</p>
+        
+        <div class="input-group">
+            <label for="discord-name">اسمك في الديسكورد (مع التاغ أو اليوزر):</label>
+            <input type="text" id="discord-name" placeholder="مثال: Ghost#0001 أو @ghost" required>
+        </div>
+
+        <button class="btn" onclick="startQuiz()">بدء الاختبار</button>
+    </div>
+
+    <!-- 2. شاشة الأسئلة -->
+    <div id="quiz-screen" class="hidden">
+        <div class="header-info">
+            <span id="player-display">المتقدم: </span>
+            <span id="question-counter">السؤال 1 من 20</span>
+        </div>
+
+        <div class="question-text" id="question-text">هنا يظهر نص السؤال</div>
+
+        <div class="options-list" id="options-container">
+            <!-- الخيارات تضاف تلقائياً هنا -->
+        </div>
+
+        <button class="btn" id="next-btn" onclick="nextQuestion()" disabled style="opacity: 0.5;">السؤال التالي</button>
+    </div>
+
+    <!-- 3. شاشة النتيجة -->
+    <div id="result-screen" class="hidden">
+        <h2>نتيجة الاختبار</h2>
+        <div id="result-box" class="result-box">
+            <h3 id="result-status">حالة القبول</h3>
+            <div class="score-text" id="score-display">0 / 20</div>
+            <p id="result-message" style="color: #fff; margin-bottom: 0;"></p>
+        </div>
+        <p style="font-size: 14px;">يرجى أخذ لقطة شاشة (Screenshot) لهذه الصفحة وإرسالها في تذكرة التقديم بالديسكورد.</p>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // منطقة تعديل الأسئلة (20 سؤال)
+    // ملاحظة: رقم الإجابة الصحيحة يبدأ من 0
+    // 0 = الخيار الأول | 1 = الخيار الثاني | 2 = الخيار الثالث | 3 = الخيار الرابع
+    // ==========================================
+    const questions = [
+        {
+            question: "1. ما هو تعريف الـ RDM (القتل العشوائي)؟",
+            options: [
+                "قتل لاعب آخر بدون سبب أو عداوة سابقة في الرول بلاي",
+                "دهس اللاعبين بالمركبة بشكل متعمد",
+                "الخروج من السيرفر أثناء السيناريو",
+                "استخدام معلومات من خارج اللعبة"
+            ],
+            correct: 0
+        },
+        {
+            question: "2. ماذا تفعل إذا قام لاعب بسبك خارج إطار الرول بلاي (OOC)؟",
+            options: [
+                "أرد عليه بالمثل فوراً",
+                "أقوم بقتله داخل اللعبة",
+                "أكمل السيناريو وأرفع شكوى مع تصوير للدعم الفني",
+                "أخرج من السيرفر مباشرة"
+            ],
+            correct: 2
+        },
+        {
+            question: "3. ما هو الـ VDM؟",
+            options: [
+                "القتل العشوائي بالأسلحة",
+                "استخدام المركبة كسلاح لدهس اللاعبين",
+                "سرقة سيارات الشرطة بدون سبب",
+                "التحدث في الراديو أثناء الموت"
+            ],
+            correct: 1
+        },
+        {
+            question: "4. ما هو المقصود بـ Meta Gaming؟",
+            options: [
+                "اللعب باحترافية عالية",
+                "استخدام معلومات حصلت عليها من خارج اللعبة (مثل البثوث أو الديسكورد) داخل الرول بلاي",
+                "تغيير صوتك باستخدام برامج",
+                "تخريب السيناريوهات"
+            ],
+            correct: 1
+        },
+        {
+            question: "5. ما هو الـ Power Gaming؟",
+            options: [
+                "فعل أشياء خارقة للطبيعة أو غير منطقية في الواقع داخل اللعبة",
+                "امتلاك أسلحة قوية جداً",
+                "القيادة بسرعة جنونية",
+                "الهروب من الشرطة"
+            ],
+            correct: 0
+        },
+        // --- كرر هذا النموذج لإكمال باقي الأسئلة من 6 إلى 20 ---
+        {
+            question: "6. اكتب السؤال السادس هنا؟",
+            options: ["الخيار الأول", "الخيار الثاني", "الخيار الثالث", "الخيار الرابع"],
+            correct: 0
+        },
+        {
+            question: "7. اكتب السؤال السابع هنا؟",
+            options: ["الخيار الأول", "الخيار الثاني", "الخيار الثالث", "الخيار الرابع"],
+            correct: 1
+        },
+        {
+            question: "8. اكتب السؤال الثامن هنا؟",
+            options: ["الخيار الأول", "الخيار الثاني", "الخيار الثالث", "الخيار الرابع"],
+            correct: 2
+        },
+        {
+            question: "9. اكتب السؤال التاسع هنا؟",
+            options: ["الخيار الأول", "الخيار الثاني", "الخيار الثالث", "الخيار الرابع"],
+            correct: 3
+        },
+        {
+            question: "10. اكتب السؤال العاشر هنا؟",
+            options: ["الخيار الأول", "الخيار الثاني", "الخيار الثالث", "الخيار الرابع"],
+            correct: 0
+        },
+        {
+            question: "11. اكتب السؤال الحادي عشر هنا؟",
+            options: ["الخيار الأول", "الخيار الثاني", "الخيار الثالث", "الخيار الرابع"],
+            correct: 0
+        },
+        {
+            question: "12. اكتب السؤال الثاني عشر هنا؟",
+            options: ["الخيار الأول", "الخيار الثاني", "الخيار الثالث", "الخيار الرابع"],
+            correct: 0
+        },
+        {
+            question: "13. اكتب السؤال الثالث عشر هنا؟",
+            options: ["الخيار الأول", "الخيار الثاني", "الخيار الثالث", "الخيار الرابع"],
+            correct: 0
+        },
+        {
+            question: "14. اكتب السؤال الرابع عشر هنا؟",
+            options: ["الخيار الأول", "الخيار الثاني", "الخيار الثالث", "الخيار الرابع"],
+            correct: 0
+        },
+        {
+            question: "15. اكتب السؤال الخامس عشر هنا؟",
+            options: ["الخيار الأول", "الخيار الثاني", "الخيار الثالث", "الخيار الرابع"],
+            correct: 0
+        },
+        {
+            question: "16. اكتب السؤال السادس عشر هنا؟",
+            options: ["الخيار الأول", "الخيار الثاني", "الخيار الثالث", "الخيار الرابع"],
+            correct: 0
+        },
+        {
+            question: "17. اكتب السؤال السابع عشر هنا؟",
+            options: ["الخيار الأول", "الخيار الثاني", "الخيار الثالث", "الخيار الرابع"],
+            correct: 0
+        },
+        {
+            question: "18. اكتب السؤال الثامن عشر هنا؟",
+            options: ["الخيار الأول", "الخيار الثاني", "الخيار الثالث", "الخيار الرابع"],
+            correct: 0
+        },
+        {
+            question: "19. اكتب السؤال التاسع عشر هنا؟",
+            options: ["الخيار الأول", "الخيار الثاني", "الخيار الثالث", "الخيار الرابع"],
+            correct: 0
+        },
+        {
+            question: "20. اكتب السؤال العشرون هنا؟",
+            options: ["الخيار الأول", "الخيار الثاني", "الخيار الثالث", "الخيار الرابع"],
+            correct: 0
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let selectedOptionIndex = null;
+    let playerName = "";
+
+    function startQuiz() {
+        const nameInput = document.getElementById("discord-name").value.trim();
+        if (nameInput === "") {
+            alert("يرجى إدخال اسمك في الديسكورد أولاً!");
+            return;
+        }
+        playerName = nameInput;
+        document.getElementById("player-display").innerText = "المتقدم: " + playerName;
+
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("quiz-screen").classList.remove("hidden");
+
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        selectedOptionIndex = null;
+        const nextBtn = document.getElementById("next-btn");
+        nextBtn.disabled = true;
+        nextBtn.style.opacity = "0.5";
+
+        const currentQuestion = questions[currentQuestionIndex];
+        document.getElementById("question-counter").innerText = `السؤال ${currentQuestionIndex + 1} من ${questions.length}`;
+        document.getElementById("question-text").innerText = currentQuestion.question;
+
+        const optionsContainer = document.getElementById("options-container");
+        optionsContainer.innerHTML = "";
+
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement("button");
+            button.classList.add("option-btn");
+            button.innerText = option;
+            button.onclick = () => selectOption(index, button);
+            optionsContainer.appendChild(button);
+        });
+
+        if (currentQuestionIndex === questions.length - 1) {
+            nextBtn.innerText = "إنهاء الاختبار وعرض النتيجة";
+        }
+    }
+
+    function selectOption(index, buttonElement) {
+        selectedOptionIndex = index;
+
+        const allButtons = document.querySelectorAll(".option-btn");
+        allButtons.forEach(btn => btn.classList.remove("selected"));
+
+        buttonElement.classList.add("selected");
+
+        const nextBtn = document.getElementById("next-btn");
+        nextBtn.disabled = false;
+        nextBtn.style.opacity = "1";
+    }
+
+    function nextQuestion() {
+        if (selectedOptionIndex === questions[currentQuestionIndex].correct) {
+            score++;
+        }
+
+        currentQuestionIndex++;
+
+        if (currentQuestionIndex < questions.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById("quiz-screen").classList.add("hidden");
+        document.getElementById("result-screen").classList.remove("hidden");
+
+        const resultBox = document.getElementById("result-box");
+        const resultStatus = document.getElementById("result-status");
+        const scoreDisplay = document.getElementById("score-display");
+        const resultMessage = document.getElementById("result-message");
+
+        scoreDisplay.innerText = `${score} / ${questions.length}`;
+
+        if (score >= 15) {
+            resultBox.classList.add("result-pass");
+            resultStatus.innerText = "🎉 مبروك! تم قبولك مبدئياً";
+            resultStatus.style.color = "#2ea043";
+            resultMessage.innerText = `أحسنت يا ${playerName}، لقد اجتزت الاختبار الإداري بنجاح.`;
+        } else {
+            resultBox.classList.add("result-fail");
+            resultStatus.innerText = "❌ للأسف، لم تجتز الاختبار";
+            resultStatus.style.color = "#da3633";
+            resultMessage.innerText = `حظاً أوفر يا ${playerName}، تحتاج إلى 15 إجابة صحيحة على الأقل للقبول.`;
+        }
+    }
+</script>
+</body>
+</html>
